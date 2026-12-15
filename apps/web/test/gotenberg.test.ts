@@ -155,3 +155,18 @@ describe("--api-timeout van Gotenberg", () => {
     expect(seconden[0]! * 1000).toBeLessThan(STANDAARD_TIMEOUT_MS);
   });
 });
+
+// Op de NAS start Chromium onder geheugendruk te traag voor de standaard van Gotenberg (20 s): Chromium blijft
+// daar warm, anders faalt elke export (deploy/nas/compose.yaml).
+describe("Chromium van Gotenberg op de NAS", () => {
+  const ROOT = join(import.meta.dirname, "..", "..", "..");
+
+  test("start mee met de container, met ruim de tijd, en herstart niet na een aantal conversies", () => {
+    const compose = readFileSync(join(ROOT, "deploy", "nas", "compose.yaml"), "utf8");
+    expect(compose).toContain('"--chromium-auto-start=true"');
+    expect(compose).toContain('"--chromium-restart-after=0"');
+    const start = [...compose.matchAll(/--chromium-start-timeout=(\d+)s/g)].map((m) => Number(m[1]));
+    expect(start).toHaveLength(1);
+    expect(start[0]).toBeGreaterThanOrEqual(60);
+  });
+});

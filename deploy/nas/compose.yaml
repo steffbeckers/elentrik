@@ -50,8 +50,13 @@ services:
     restart: unless-stopped
     environment:
       TZ: Europe/Brussels
-    # Korter dan de 60 s van de client (server/pdf/gotenberg.ts): zo krijgt de app de foutmelding van Gotenberg vóór haar eigen time-out afloopt.
-    command: ["gotenberg", "--api-timeout=55s"]
+    # --api-timeout: korter dan de 60 s van de client (server/pdf/gotenberg.ts), zodat de app de foutmelding van
+    # Gotenberg krijgt voor haar eigen time-out afloopt.
+    # Chromium blijft warm: op de NAS duurt een koude start van Chromium onder geheugendruk tot 50 s, langer dan
+    # de standaard van Gotenberg (20 s), en elke export faalde dan (december 2026). Daarom start Chromium mee met
+    # de container (auto-start, met ruim de tijd) en herstart Gotenberg hem niet meer na elke 10 conversies
+    # (restart-after=0), want dat was telkens een koude start midden in een export.
+    command: ["gotenberg", "--api-timeout=55s", "--chromium-auto-start=true", "--chromium-start-timeout=120s", "--chromium-restart-after=0"]
     healthcheck:
       test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:3000/health || exit 1"]
       interval: 10s

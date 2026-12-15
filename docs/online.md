@@ -795,6 +795,11 @@ Andere oorzaken:
 - **`web` blijft op `starting` of `unhealthy`:** de app wacht op de database en Gotenberg. Kijk met
   `docker compose ps` of die twee `healthy` zijn.
 - **Map `bestanden` niet beschrijfbaar:** exporteren geeft een fout. Zie sectie 3, stap 1 (`chown`, ACL's).
+- **De PDF-export blijft hangen of faalt na 20 tot 60 s:** kijk in `docker compose logs gotenberg`. Staat daar
+  `websocket url timeout reached`, dan start Chromium te traag, meestal omdat de NAS te weinig vrij geheugen heeft
+  (`free -m`). De `compose.yaml` houdt Chromium daarom warm (`--chromium-auto-start`, `--chromium-start-timeout=120s`,
+  `--chromium-restart-after=0`). Na een wijziging: `sudo docker compose up -d --no-deps gotenberg`. Meer vrij
+  geheugen helpt ook.
 - **De back-up start niet:** bestaat `backup.sh` naast `compose.yaml` (en is het een bestand, geen map)?
 
 ### Geen mails (Graph)
