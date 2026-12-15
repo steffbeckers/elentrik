@@ -86,10 +86,13 @@ pnpm --filter @elentrik/web exec playwright test
 ## Werkwijze
 
 - `develop` is de standaardbranch. Werk op een featurebranch vanaf `develop` en open een PR naar
-  `develop`. Daarna gaat `develop` via een PR naar `staging` (staging.elentrik.app) en `staging`
-  via een PR naar `main` (elentrik.app).
-- Merge elke PR met **"Create a merge commit"**, ook de promoties, zodat de drie branches niet
-  uit elkaar lopen.
+  `develop` en merge die met **"Create a merge commit"**.
+- Promoveren gaat zonder PR, met een fast-forward push: eerst
+  `git push origin origin/develop:refs/heads/staging` (staging.elentrik.app), later
+  `git push origin origin/staging:refs/heads/main` (elentrik.app). Zo hebben de drie branches exact
+  dezelfde commits en loopt er geen "ahead" of "behind" op. Nooit force-pushen. Kan het niet als fast-forward
+  (de doelbranch heeft een eigen commit), trek dat dan eerst recht. Geen "Rebase and merge" voor promoties:
+  GitHub herschrijft daarbij elke commit, en de branches lopen uit elkaar.
 - De CI (`.github/workflows/web-image.yml`) draait de tests en de typecheck voor `develop` en bouwt
   het Docker-image voor `staging` en `main`.
 - Nieuwe teksten voor gebruikers komen altijd in de drie talen. De afgesproken termen staan in
